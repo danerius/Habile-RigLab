@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {defaults,calculate,area} from './src/model.js';
+test('support and modal symmetry',()=>{let m=calculate(defaults);assert.ok(Math.abs(m.frontForce-defaults.pressure*1e5*area(defaults.frontRod))<1e-8);assert.equal(m.heave,m.warp);assert.equal(m.pitch,m.roll);assert.ok(m.pitch>m.heave)});test('invalid rod rejected',()=>assert.throws(()=>calculate({...defaults,frontRod:90})));
