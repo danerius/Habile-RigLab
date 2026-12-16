@@ -1,5 +1,5 @@
 // Offline perspective renderer. Coordinates: x lateral, y up, z longitudinal.
-export function mountRig(host,s,preview=false,result=null){
+export function mountRig(host,s,preview=false,result=null,kind="Concept 1"){
  host.innerHTML=`<section class="rigpanel"><div class="rigtoolbar">${preview?'Vehicle geometry':`<select aria-label="Rig input"><option>Heave</option><option>Pitch</option><option>Roll</option><option>Warp</option><option>Single wheel</option></select><label>Amplitude (mm)<input class="amp" type="number" min="0" max="150" value="40"></label><label>Frequency (Hz)<input class="freq" type="number" min="0.1" max="10" step="0.1" value="1"></label><button class="play">Pause</button>`}<button class="camera">Reset camera</button></div><canvas aria-label="Interactive perspective view of vehicle and four-post rig"></canvas><p class="muted">Drag to orbit · scroll to zoom. ${preview?'Geometry preview.':result?'Playback of last simulation; rig controls do not alter recorded data.':'Prescribed kinematic motion only.'}</p></section>`;
  const c=host.querySelector('canvas'),ctx=c.getContext('2d');let yaw=.65,pitch=.43,zoom=1,playing=true,t=0,last=0,drag=null,frame;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -15,5 +15,11 @@ export function mountRig(host,s,preview=false,result=null){
  let cy=.36+(sample?sample.wheel[k]:y),r=.29,half=.11;for(let n=0;n<24;n++){let a=n*Math.PI/12,b=(n+1)*Math.PI/12;let p=(side,ang)=>[x+side*half,cy+r*Math.cos(ang),z+r*Math.sin(ang)];poly([p(-1,a),p(1,a),p(1,b),p(-1,b)],'#202a33','#39434b');for(let side of [-1,1])poly([[x+side*half,cy,z],p(side,a),p(side,b)],'#344653','#344653')}
  let top=bodyY(x*.68,z)-.04;box(x*.76,(cy+top)/2,z,.065,Math.max(.05,top-cy),.065,'#b7c8d2');box(x*.76,top-.12,z,.13,.24,.13,'#4ba9d5');});
  faces.sort((a,b)=>a.d-b.d).forEach(({p,color,stroke})=>{ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=.65;ctx.stroke()});
+ if(kind!=='Conventional'&&!preview){
+ const colors=['#55b8ff','#f3ac55','#77d6bd','#c9a1f5'];
+ const port=(k,upper)=>{let [i,j]=corners[k],x=i*T/2,z=j*L/2,top=bodyY(x*.68,z)-.04;return [x*.76,top-(upper?.035:.22),z]};
+ [[0,3],[1,2]].forEach(([a,b],n)=>{[true,false].forEach((upper,m)=>{let p=port(a,upper),q=port(b,!upper),y=1.04+n*.10+m*.055;let route=[p,[p[0],y,p[2]],[q[0],y,q[2]],q];for(let j=0;j<3;j++)line(route[j],route[j+1],colors[n*2+m],2.5)})});
+ ctx.font='12px system-ui';colors.forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect(12+i*85,h-19,12,3);ctx.fillText('Circuit '+(i+1),28+i*85,h-14)});
+ }
  ctx.fillStyle='#b8cbd9';ctx.font='12px system-ui';corners.forEach(([i,j],k)=>{let [x,y]=project([i*T/2,.07+u[k],j*L/2]);ctx.fillText(['FL','FR','RL','RR'][k],x+12,y+15)});ctx.fillText(preview?'Geometry preview':`${sample?"SIMULATED":"KINEMATIC"} · ${sample?result.test:mode} · ${t.toFixed(1)} s`,12,22);frame=requestAnimationFrame(draw)}frame=requestAnimationFrame(draw);return ()=>cancelAnimationFrame(frame);
 }
