@@ -1,0 +1,52 @@
+name: Deploy static content to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build versioned site
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_SHA:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export version
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          mkdir -p "_site/assets/$version"
+          mv _site/src _site/riglab-physics "_site/assets/$version/"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path('_site/index.html')
+          html = p.read_text()
+          assert './src/app.js' in html and './src/style.css' in html
+          version = os.environ['version']
+          html = html.replace('./src/', f'./assets/{version}/src/')
+          p.write_text(html)
+          Path('_site/deployment.txt').write_text(version + '\n')
+          for name in ('app.js', 'style.css', 'demo.js', 'presentation.js'):
+              assert (Path('_site/assets') / version / 'src' / name).is_file(), name
+          PY
+          rm -rf _site/.github
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
