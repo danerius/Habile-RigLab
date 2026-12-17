@@ -7,3 +7,6 @@ Independent axle spring rates, compression/rebound damping, spring/damper motion
 
 ## Watch Demo
 A 145-second, seven-chapter interactive tutorial with browser narration, captions, chapter navigation, timeline, fullscreen and simulated comparisons. Uses fixed default vehicle settings, not the user's saved configuration. Camera orbit and repeated six-second simulation playback are illustrative. No live airflow direction is inferred. Concept 2 remains experimental. Browser speech and fullscreen support vary.
+
+## Phase 5
+Upload the extracted contents at repository root, preserving src and riglab-physics paths. Watch Demo uses the Phase 2 harmonic solver, not the legacy transient solver. The Test Lab has a separate harmonic comparison button; legacy transient and optimiser remain experimental. The demo uses original geometry for harmonic illustrations and separate Phase 4 aggregate optimisation results (with parallel dampers). No claim of adaptive control validation. Concept 2 remains in the legacy research interface. Browser visual testing outstanding.
