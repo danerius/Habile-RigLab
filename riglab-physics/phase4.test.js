@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {defaults} from './src/vehicle.js';import {valveConductance,adaptiveOpening,attitude,response} from './src/valving.js';import {conductance} from './src/dynamic.js';import {optimise} from './src/optimise.js';
+test('valve bounds and monotonic conductance',()=>{assert.equal(valveConductance(defaults,0),0);assert.equal(valveConductance(defaults,1),conductance(defaults));assert.ok(valveConductance(defaults,.2)<valveConductance(defaults,.8));assert.throws(()=>valveConductance(defaults,2));});
+test('supervisory policy bounds',()=>{assert.equal(adaptiveOpening(),1);assert.ok(adaptiveOpening({ay:9.81})<.151);assert.ok(adaptiveOpening({ay:9.81,roughness:1})>.15);});
+test('finite attitude and harmonic metrics',()=>{assert.ok(attitude(defaults).rollDegPerG>0);assert.ok(Number.isFinite(response(defaults,3,'heave',.5).bodyToWheel));});
+test('deterministic constrained search',()=>{let a=optimise({count:30}),b=optimise({count:30});assert.deepEqual(a,b);assert.ok(a.best);assert.ok(a.best.pressureBar<=50&&a.best.rollDegPerG<=3&&a.best.pitchDegPerG<=3);});

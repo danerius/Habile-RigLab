@@ -1,8 +1,9 @@
 {
   "type": "module",
   "scripts": {
-    "test": "node --test validation.test.js phase2.test.js phase3.test.js",
+    "test": "node --test validation.test.js phase2.test.js phase3.test.js phase4.test.js",
     "sweep": "node sweep.js",
-    "sweep:dynamic": "node phase2-sweep.js"
+    "sweep:dynamic": "node phase2-sweep.js",
+    "optimise": "node phase4-run.js"
   }
 }
