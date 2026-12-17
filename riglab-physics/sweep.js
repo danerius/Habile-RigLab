@@ -1,0 +1,2 @@
+import {defaults,modes,modal,targetLoads} from './src/vehicle.js';import {concept1} from './src/concept1.js';import {conventional} from './src/conventional.js';
+const p=concept1(defaults);console.log('Support N:',p.support,'Target N:',targetLoads(defaults));console.table(Object.fromEntries(Object.entries(modes).map(([name,u])=>[name,{conventional:modal(conventional(defaults),u),concept1Open:modal(p.K,u),concept1Blocked:modal(p.locked,u)}])));
