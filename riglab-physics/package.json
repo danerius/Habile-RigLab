@@ -1,1 +1,8 @@
-{"type":"module","scripts":{"test":"node --test validation.test.js","sweep":"node sweep.js"}}
+{
+  "type": "module",
+  "scripts": {
+    "test": "node --test validation.test.js phase2.test.js",
+    "sweep": "node sweep.js",
+    "sweep:dynamic": "node phase2-sweep.js"
+  }
+}

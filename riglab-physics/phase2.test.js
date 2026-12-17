@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {defaults,modes,targetLoads} from './src/vehicle.js';import {geometry,equilibrium,stiffness,harmonic} from './src/dynamic.js';import {ATM} from './src/pneumatics.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+test('static support at every corner',()=>{let {A,B}=geometry(defaults),p=equilibrium(defaults);targetLoads(defaults).forEach((f,i)=>near(A[i]*(p[i]-ATM)-B[i]*(p[3-i]-ATM),f));});
+test('locked and open limits',()=>{let {A,B,U,D}=geometry(defaults),p=equilibrium(defaults),k=stiffness(defaults,1,0),l=stiffness(defaults,0,Infinity);for(let i=0;i<4;i++){near(k[i][i][0],defaults.gamma*(p[i]*A[i]**2/U[i]+p[3-i]*B[i]**2/D[i]));near(k[i][3-i][0],0);assert.ok(l[i][3-i][0]<0);}});
+test('reciprocity and passive dissipation',()=>{let k=stiffness(defaults,5);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let a=0;a<2;a++)near(k[i][j][a],k[j][i][a]);for(let u of [...Object.values(modes),[1,2,3,4]])assert.ok(u.reduce((v,x,i)=>v+x*k[i].reduce((z,y,j)=>z+y[1]*u[j],0),0)>=-1e-8);});
+test('static heave follows road',()=>{for(let k of ['Conventional','Concept 1'])near(harmonic(defaults,0,modes.heave,k).bodyToRoad,1);});
+test('finite full vehicle response across sweep',()=>{for(let k of ['Conventional','Concept 1'])for(let u of Object.values(modes))for(let f of [.1,1,3,10,30])assert.ok(Object.values(harmonic(defaults,f,u,k)).every(Number.isFinite));});
