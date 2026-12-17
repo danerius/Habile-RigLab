@@ -4,3 +4,6 @@ Seven tabs, 7-DOF vertical dynamics, approximate pneumatic flow, experimental ma
 
 ## Conventional reference
 Independent axle spring rates, compression/rebound damping, spring/damper motion ratios and wheel-equivalent anti-roll coupling. Default values are illustrative, not calibrated to a specific production car. In Suspension Designer select Conventional; in Test Lab select Conventional to run the same tests. The mechanical schematic is functional, not a detailed linkage model.
+
+## Watch Demo
+A 145-second, seven-chapter interactive tutorial with browser narration, captions, chapter navigation, timeline, fullscreen and simulated comparisons. Uses fixed default vehicle settings, not the user's saved configuration. Camera orbit and repeated six-second simulation playback are illustrative. No live airflow direction is inferred. Concept 2 remains experimental. Browser speech and fullscreen support vary.
